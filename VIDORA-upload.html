@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101225">
+<title>VIDORA</title>
+<style>
+:root{--bg:#0d1021;--panel:#191d35;--line:#292e49;--teal:#22d3c5;--purple:#8870ff;--text:#f7f7ff;--muted:#b9bdd2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:88px}
+header{height:88px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;background:#101225;z-index:3}
+.logo{font-size:32px;font-weight:850;letter-spacing:-1px}.logo span{color:var(--teal)}.avatar{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#8b75ff,#22c9c5);font-size:24px;font-weight:800}
+main{max-width:900px;margin:auto;padding:22px 18px}
+.hero{border-radius:32px;padding:34px 28px;background:linear-gradient(120deg,#24264e,#123f4b);margin:14px 0 28px}
+h1{font-size:clamp(28px,6vw,42px);line-height:1.12;margin:0 0 16px}.hero p{font-size:20px;color:#e0e4f5;margin:0}
+.search{display:flex;gap:12px;margin:22px 0 18px}.search input{min-width:0;flex:1;background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:17px;color:white;font-size:17px}.btn{border:0;border-radius:20px;background:var(--purple);color:white;font-weight:750;padding:15px 22px;font-size:16px}
+.chips{display:flex;gap:10px;overflow:auto;padding:4px 0 18px}.chip{white-space:nowrap;border:1px solid #383e5b;background:var(--panel);color:#e8e9f5;border-radius:30px;padding:12px 20px}.chip.active{background:#f0edff;color:#22213a}
+h2{font-size:25px;margin:18px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden}.thumb{width:100%;aspect-ratio:16/10;background:linear-gradient(135deg,#33336a,#16858a);display:grid;place-items:center;font-size:58px;color:white}.card video{width:100%;max-height:340px;background:#000;display:block}.meta{padding:13px}.meta strong{display:block;font-size:17px;overflow-wrap:anywhere}.meta small{color:var(--muted)}
+.uploadbox{margin:28px 0;padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:22px}.uploadbox p{color:var(--muted);margin-top:5px}.uploadrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.uploadrow input[type=text]{flex:1;min-width:150px;background:#101225;border:1px solid var(--line);padding:13px;border-radius:12px;color:white}
+.notice{font-size:13px;color:#c6c9da;line-height:1.5;margin-top:12px}
+nav{position:fixed;bottom:0;left:0;right:0;height:78px;background:#11152a;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;z-index:4}
+nav button{background:none;border:0;color:#b9bdd2;font-size:14px;display:grid;gap:2px;justify-items:center}nav b{font-size:25px;font-weight:500}nav button.selected{color:var(--teal)}
+.empty{padding:22px;color:var(--muted);text-align:center;border:1px dashed #424966;border-radius:18px;grid-column:1/-1}
+@media(max-width:520px){main{padding:18px 15px}.hero{padding:28px 22px}.grid{gap:10px}.meta{padding:10px}.search{gap:8px}.btn{padding:14px 16px}}
+</style>
+</head>
+<body>
+<header><div class="logo">VID<span>ORA</span></div><div class="avatar">V</div></header>
+<main>
+<section class="hero"><h1>Video ki duniya, aapke saath.</h1><p>Apne pasand ke videos dekhein aur apni creativity share karein.</p></section>
+<div class="search"><input id="search" type="search" placeholder="Video search karein..." aria-label="Video search"><button class="btn" id="searchBtn">Search</button></div>
+<div class="chips" id="chips"><button class="chip active" data-cat="Sabhi">Sabhi</button><button class="chip" data-cat="Music">Music</button><button class="chip" data-cat="Education">Education</button><button class="chip" data-cat="Entertainment">Entertainment</button><button class="chip" data-cat="Other">Other</button></div>
+<section class="uploadbox" id="upload">
+<h2>＋ Video upload karein</h2>
+<p>Apne phone se video chun kar title aur category daalein.</p>
+<div class="uploadrow"><input id="title" type="text" placeholder="Video ka title"><select id="category" class="chip" aria-label="Category"><option>Music</option><option>Education</option><option>Entertainment</option><option>Other</option></select></div>
+<div class="uploadrow" style="margin-top:12px"><input id="videoFile" type="file" accept="video/*"><button class="btn" id="uploadBtn">Add video</button></div>
+<div class="notice">Aapke videos is browser ke phone storage mein save honge, isliye page dobara kholne par bhi yahin milenge. Ye abhi public upload nahi hai—dusre users ko videos dikhane ke liye baad mein online server aur storage connect karna hoga. Storage bharne se bachne ke liye chhoti video files use karein.</div>
+</section>
+<h2>Aapke videos</h2>
+<div class="grid" id="videos"><div class="empty">Abhi koi video add nahi hua. Upar “Video upload karein” se apna video chun sakte hain.</div></div>
+</main>
+<nav><button class="selected" data-go="top"><b>⌂</b>Home</button><button data-go="videos"><b>▣</b>Videos</button><button data-go="upload"><b>＋</b>Upload</button><button data-go="top"><b>◉</b>Profile</button></nav>
+<script>
+const DB_NAME='vidora-local-db', STORE='videos';
+const grid=document.getElementById('videos');
+let videoList=[];
+let db;
+
+function openDB(){
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open(DB_NAME,1);
+  request.onupgradeneeded=()=>request.result.createObjectStore(STORE,{keyPath:'id',autoIncrement:true});
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error);
+ });
+}
+function getAllVideos(){
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(STORE,'readonly');
+  const req=tx.objectStore(STORE).getAll();
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+ });
+}
+function saveVideo(video){
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(STORE,'readwrite');
+  tx.objectStore(STORE).add(video);
+  tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+ });
+}
+function deleteVideo(id){
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(STORE,'readwrite');
+  tx.objectStore(STORE).delete(id);
+  tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+ });
+}
+function render(){
+ const q=document.getElementById('search').value.trim().toLowerCase();
+ const active=document.querySelector('.chip.active')?.dataset.cat||'Sabhi';
+ const shown=videoList.filter(v=>(active==='Sabhi'||v.cat===active)&&v.title.toLowerCase().includes(q));
+ grid.innerHTML='';
+ if(!shown.length){grid.innerHTML='<div class="empty">Is category mein abhi video nahi hai. Upar se video add karein.</div>';return;}
+ shown.forEach(v=>{
+  const card=document.createElement('article');card.className='card';
+  const player=document.createElement('video');
+  player.src=URL.createObjectURL(v.file);player.controls=true;player.playsInline=true;player.preload='metadata';
+  const meta=document.createElement('div');meta.className='meta';
+  const title=document.createElement('strong');title.textContent=v.title;
+  const small=document.createElement('small');small.textContent=v.cat+' • Sirf is device par';
+  const remove=document.createElement('button');remove.className='btn';remove.type='button';
+  remove.textContent='Delete';remove.style.marginTop='10px';remove.style.padding='9px 14px';
+  remove.addEventListener('click',async()=>{
+   if(!confirm('Kya is video ko is device se delete karna hai?'))return;
+   await deleteVideo(v.id);
+   videoList=videoList.filter(item=>item.id!==v.id);
+   render();
+  });
+  meta.append(title,small,document.createElement('br'),remove);
+  card.append(player,meta);grid.append(card);
+ });
+}
+document.getElementById('uploadBtn').addEventListener('click',async()=>{
+ const file=document.getElementById('videoFile').files[0];
+ const title=document.getElementById('title').value.trim()||file?.name||'Mera video';
+ if(!file){alert('Pehle phone se video file chuniye.');return;}
+ if(!file.type.startsWith('video/')){alert('Kripya video file chuniye.');return;}
+ if(file.size>100*1024*1024){alert('Abhi 100 MB se chhoti video chuniye.');return;}
+ const button=document.getElementById('uploadBtn');
+ button.disabled=true;button.textContent='Saving...';
+ try{
+  await saveVideo({title,cat:document.getElementById('category').value,file,addedAt:Date.now()});
+  videoList=await getAllVideos();
+  document.getElementById('videoFile').value='';
+  document.getElementById('title').value='';
+  render();
+  alert('Video is phone/browser mein save ho gaya!');
+ }catch(error){
+  alert('Video save nahi ho saka. Browser storage ya available space check karein.');
+ }finally{button.disabled=false;button.textContent='Add video';}
+});
+document.getElementById('searchBtn').addEventListener('click',render);
+document.getElementById('search').addEventListener('input',render);
+document.querySelectorAll('.chip[data-cat]').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('.chip[data-cat]').forEach(x=>x.classList.remove('active'));
+ b.classList.add('active');render();
+}));
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{
+ const target=document.getElementById(b.dataset.go);
+ if(target)target.scrollIntoView({behavior:'smooth'});
+}));
+(async()=>{
+ try{db=await openDB();videoList=await getAllVideos();render();}
+ catch(e){grid.innerHTML='<div class="empty">Is browser mein local video storage support nahi ho raha.</div>';}
+})();
+</script>
+</body></html>
