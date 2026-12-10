@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101426">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>VIDORA</title>
+<style>
+:root{--bg:#0d1020;--panel:#171c31;--muted:#aab1c7;--text:#f7f8ff;--accent:#8b7cff;--accent2:#25d6c4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#101426ed;backdrop-filter:blur(12px);padding:13px 16px;border-bottom:1px solid #ffffff12;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:24px;font-weight:900;letter-spacing:1px}.brand span{color:var(--accent2)}.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:800}
+main{max-width:760px;margin:auto;padding:16px 14px 90px}.welcome{padding:18px;border-radius:20px;background:linear-gradient(120deg,#29234e,#123b46);margin-bottom:18px}.welcome h1{margin:0 0 6px;font-size:24px}.welcome p{margin:0;color:#d9def2}
+.search{display:flex;gap:8px;margin:16px 0}.search input{min-width:0;flex:1;border:1px solid #ffffff20;background:var(--panel);color:white;border-radius:14px;padding:12px 14px;font-size:15px}.btn{border:0;border-radius:13px;padding:11px 15px;background:var(--accent);color:white;font-weight:700;cursor:pointer}.btn.alt{background:#29314d}.tabs{display:flex;gap:8px;overflow:auto;margin:12px 0 18px}.tab{white-space:nowrap;border:1px solid #ffffff20;color:#dfe3f5;background:#1a2036;border-radius:30px;padding:8px 14px;cursor:pointer}.tab.active{background:#e9e7ff;color:#211c4c}
+.section-title{font-size:18px;margin:18px 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card{background:var(--panel);border:1px solid #ffffff10;border-radius:17px;overflow:hidden}.thumb{height:118px;background:linear-gradient(135deg,#413b77,#187b7d);display:grid;place-items:center;font-size:38px;position:relative}.play{position:absolute;right:10px;bottom:9px;background:#080b16b8;border-radius:8px;padding:3px 7px;font-size:12px}.info{padding:11px}.title{font-weight:750;line-height:1.3}.meta{font-size:12px;color:var(--muted);margin-top:6px}.actions{display:flex;gap:8px;margin-top:10px}.small{font-size:12px;padding:7px 10px;border-radius:10px}.empty{color:var(--muted);padding:20px;text-align:center;background:var(--panel);border-radius:15px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#11162a;border-top:1px solid #ffffff18;display:flex;justify-content:space-around;padding:9px 5px calc(9px + env(safe-area-inset-bottom));z-index:10}
+nav button{border:0;background:none;color:#aab1c7;font-size:12px;display:grid;gap:3px;justify-items:center;cursor:pointer}nav button b{font-size:20px}nav button.active{color:var(--accent2)}
+#uploadPanel{display:none;background:var(--panel);padding:16px;border-radius:17px;margin:14px 0}#uploadPanel input,#uploadPanel textarea{width:100%;margin:7px 0 12px;padding:11px;border-radius:10px;border:1px solid #ffffff22;background:#0e1325;color:white}#uploadPanel label{color:var(--muted);font-size:13px}
+footer{text-align:center;color:#727b97;font-size:11px;margin:24px 0}
+@media(min-width:650px){.thumb{height:155px}.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="brand">VID<span>ORA</span></div><div class="avatar">V</div></header>
+<main>
+ <section class="welcome"><h1>Video ki duniya, aapke saath.</h1><p>Apne pasand ke videos dekhein aur apni creativity share karein.</p></section>
+ <div class="search"><input id="search" placeholder="Video search karein..." aria-label="Search videos"><button class="btn" onclick="searchVideos()">Search</button></div>
+ <div class="tabs"><button class="tab active" onclick="filterTab('Sabhi',this)">Sabhi</button><button class="tab" onclick="filterTab('Music',this)">Music</button><button class="tab" onclick="filterTab('Education',this)">Education</button><button class="tab" onclick="filterTab('Entertainment',this)">Entertainment</button><button class="tab" onclick="filterTab('Shorts',this)">Shorts</button></div>
+ <div id="uploadPanel"><h3 style="margin-top:0">Naya video add karein</h3><label>Video ka title</label><input id="videoTitle" placeholder="Apne video ka naam likhein"><label>Category</label><input id="videoCategory" placeholder="Jaise Education, Music"><label>Video file (demo ke liye)</label><input id="videoFile" type="file" accept="video/*"><button class="btn" onclick="addVideo()">Video add karein</button><p class="meta">Yeh demo video ko sirf isi browser mein dikhata hai; online upload abhi connect nahi hai.</p></div>
+ <h2 class="section-title" id="heading">Aapke liye videos</h2><div class="grid" id="videos"></div>
+ <footer>VIDORA • Demo version 1.0<br>Abhi videos local demo hain; public sharing ke liye server/backend jodna hoga.</footer>
+</main>
+<nav><button class="active" onclick="showHome(this)"><b>⌂</b>Home</button><button onclick="showShorts(this)"><b>▣</b>Shorts</button><button onclick="toggleUpload(this)"><b>＋</b>Upload</button><button onclick="showProfile(this)"><b>◉</b>Profile</button></nav>
+<script>
+let items=[
+ {title:"Nayi shuruaat | VIDORA",cat:"Entertainment",views:"1.2K views",icon:"▶️",likes:18},
+ {title:"Seekhein kuch naya - Knowledge video",cat:"Education",views:"850 views",icon:"📚",likes:24},
+ {title:"Music time | Relax and enjoy",cat:"Music",views:"2.4K views",icon:"🎵",likes:42},
+ {title:"Aaj ka short video",cat:"Shorts",views:"560 views",icon:"✨",likes:11}
+];
+let current="Sabhi";
+function render(list=items){let box=document.getElementById('videos');box.innerHTML='';if(!list.length){box.innerHTML='<div class="empty">Koi video nahi mila.</div>';return}
+list.forEach((v,i)=>{let d=document.createElement('article');d.className='card';d.innerHTML=`<div class="thumb">${v.icon||'🎬'}<span class="play">▶ Play</span></div><div class="info"><div class="title"></div><div class="meta"></div><div class="actions"><button class="btn small" onclick="likeVideo(${items.indexOf(v)})">♥ ${v.likes||0}</button><button class="btn alt small" onclick="subscribe()">Subscribe</button></div></div>`;d.querySelector('.title').textContent=v.title;d.querySelector('.meta').textContent=(v.cat||'Video')+' • '+(v.views||'Naya video');box.appendChild(d)})}
+function filterTab(cat,el){current=cat;document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));el.classList.add('active');document.getElementById('heading').textContent=cat==='Sabhi'?'Aapke liye videos':cat+' videos';render(cat==='Sabhi'?items:items.filter(v=>v.cat===cat))}
+function searchVideos(){let q=document.getElementById('search').value.toLowerCase();render(items.filter(v=>v.title.toLowerCase().includes(q)||v.cat.toLowerCase().includes(q)))}
+function likeVideo(i){if(i>=0){items[i].likes=(items[i].likes||0)+1;render(current==='Sabhi'?items:items.filter(v=>v.cat===current))}}
+function subscribe(){alert('Channel subscribe feature agle version mein connect hoga.')}
+function toggleUpload(el){document.getElementById('uploadPanel').style.display='block';document.getElementById('heading').textContent='Video upload';window.scrollTo({top:0,behavior:'smooth'});setNav(el)}
+function addVideo(){let title=document.getElementById('videoTitle').value.trim(),cat=document.getElementById('videoCategory').value.trim()||'Entertainment',file=document.getElementById('videoFile').files[0];if(!title){alert('Video ka title likhein.');return}items.unshift({title,cat,views:'Aapka video',icon:'🎞️',likes:0});document.getElementById('videoTitle').value='';document.getElementById('videoCategory').value='';document.getElementById('videoFile').value='';document.getElementById('uploadPanel').style.display='none';document.getElementById('heading').textContent='Aapke videos';render(items);alert(file?'Video entry add ho gayi. File abhi online upload nahi hui.':'Video entry add ho gayi.')}
+function setNav(el){document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));el.classList.add('active')}
+function showHome(el){setNav(el);document.getElementById('uploadPanel').style.display='none';document.getElementById('heading').textContent='Aapke liye videos';render(items)}
+function showShorts(el){setNav(el);document.getElementById('uploadPanel').style.display='none';document.getElementById('heading').textContent='Shorts';render(items.filter(v=>v.cat==='Shorts'))}
+function showProfile(el){setNav(el);document.getElementById('uploadPanel').style.display='none';document.getElementById('heading').textContent='Aapka Profile';document.getElementById('videos').innerHTML='<div class="empty">VIDORA par aapka profile yahan dikhega.<br><br>Login aur channel setup agle version mein jodega.</div>'}
+render();
+</script>
+<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{})); }</script>
+</body></html>
